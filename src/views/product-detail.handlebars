@@ -1,0 +1,47 @@
+<a href="/products" style="display:inline-block;margin-bottom:1rem;color:#e94560;">← Volver a productos</a>
+
+<div class="product-detail">
+    <span class="category">{{product.category}}</span>
+    <h1>{{product.title}}</h1>
+    <p style="color:#555;margin:0.5rem 0">{{product.description}}</p>
+
+    <div class="price">${{product.price}}</div>
+
+    <div class="meta">
+        {{#if (stockAvailable product.stock)}}
+            <span style="color:#28a745">✓ En stock ({{product.stock}} disponibles)</span>
+        {{else}}
+            <span class="stock-unavailable">✗ Sin stock</span>
+        {{/if}}
+        <span style="color:#888">Código: {{product.code}}</span>
+    </div>
+
+    {{#if (stockAvailable product.stock)}}
+    <div class="add-cart-form">
+        <input type="text" id="cart-id-input" placeholder="ID del carrito" style="flex:1">
+        <button class="btn btn-primary" onclick="addToCart('{{product._id}}')">
+            🛒 Agregar al carrito
+        </button>
+    </div>
+    <p id="cart-msg" style="margin-top:0.5rem;font-size:0.85rem"></p>
+    {{/if}}
+</div>
+
+<script>
+async function addToCart(pid) {
+    const cid = document.getElementById("cart-id-input").value.trim();
+    const msg = document.getElementById("cart-msg");
+    if (!cid) { msg.textContent = "Ingresá el ID del carrito."; msg.style.color = "#dc3545"; return; }
+
+    const res = await fetch(`/api/carts/${cid}/products/${pid}`, { method: "POST" });
+    const data = await res.json();
+
+    if (data.status === "success") {
+        msg.textContent = "✓ Producto agregado al carrito";
+        msg.style.color = "#28a745";
+    } else {
+        msg.textContent = "✗ " + (data.error || "Error al agregar");
+        msg.style.color = "#dc3545";
+    }
+}
+</script>
