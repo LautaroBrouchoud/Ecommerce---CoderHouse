@@ -1,0 +1,74 @@
+<div class="products-header">
+    <h1>Productos <span id="realtime-status">● En vivo</span></h1>
+    <a href="/products/create" class="btn btn-primary">+ Agregar producto</a>
+</div>
+
+{{!-- Filtros --}}
+<form class="filters-form" method="GET" action="/products">
+    <input type="text" name="query" placeholder="Buscar por categoría..." value="{{query}}">
+    <select name="sort">
+        <option value="">Sin orden</option>
+        <option value="asc" {{#if (eq sort "asc")}}selected{{/if}}>Precio ↑</option>
+        <option value="desc" {{#if (eq sort "desc")}}selected{{/if}}>Precio ↓</option>
+    </select>
+    <select name="limit">
+        <option value="5" {{#if (eq limit 5)}}selected{{/if}}>5 por página</option>
+        <option value="10" {{#if (eq limit 10)}}selected{{/if}}>10 por página</option>
+        <option value="20" {{#if (eq limit 20)}}selected{{/if}}>20 por página</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Filtrar</button>
+    <a href="/products" class="btn btn-secondary">Limpiar</a>
+</form>
+
+{{!-- Grilla de productos --}}
+<div class="products-grid" id="products-grid">
+    {{#if products}}
+        {{#each products}}
+        <div class="product-card">
+            <span class="category">{{this.category}}</span>
+            <h3>{{this.title}}</h3>
+            <p style="font-size:0.85rem;color:#666">{{this.description}}</p>
+            <div class="price">${{this.price}}</div>
+            {{#if (stockAvailable this.stock)}}
+                <div class="stock">Stock: {{this.stock}}</div>
+            {{else}}
+                <div class="stock stock-unavailable">Sin stock</div>
+            {{/if}}
+            <div class="actions">
+                <a href="/products/{{this._id}}" class="btn btn-secondary">Ver detalle</a>
+            </div>
+        </div>
+        {{/each}}
+    {{else}}
+        <p>No hay productos disponibles.</p>
+    {{/if}}
+</div>
+
+{{!-- Paginación --}}
+<div class="pagination">
+    {{#if hasPrevPage}}
+        <a href="/products?page={{prevPage}}&limit={{limit}}&query={{query}}&sort={{sort}}">← Anterior</a>
+    {{else}}
+        <span style="opacity:0.4">← Anterior</span>
+    {{/if}}
+
+    {{#each pages}}
+        {{#if (eq this ../page)}}
+            <span class="current-page">{{this}}</span>
+        {{else}}
+            <a href="/products?page={{this}}&limit={{../limit}}&query={{../query}}&sort={{../sort}}">{{this}}</a>
+        {{/if}}
+    {{/each}}
+
+    {{#if hasNextPage}}
+        <a href="/products?page={{nextPage}}&limit={{limit}}&query={{query}}&sort={{sort}}">Siguiente →</a>
+    {{else}}
+        <span style="opacity:0.4">Siguiente →</span>
+    {{/if}}
+</div>
+
+<p style="text-align:center;margin-top:0.75rem;color:#888;font-size:0.85rem">
+    Página {{page}} de {{totalPages}}
+</p>
+
+<script src="/js/products.js"></script>

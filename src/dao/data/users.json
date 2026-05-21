@@ -1,0 +1,12 @@
+[
+    {
+        "id": 1,
+        "email": "elmailpoderoso@mail",
+        "password": "contraseñapoderosa"
+    },
+    {
+        "id": 3,
+        "email": "otromail@mail",
+        "password": "contraseñapoderosa"
+    }
+]

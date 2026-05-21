@@ -1,0 +1,66 @@
+<a href="/products" style="display:inline-block;margin-bottom:1rem;color:#e94560;">← Volver a productos</a>
+
+<div class="product-detail">
+    <span class="category">{{product.category}}</span>
+    <h1>{{product.title}}</h1>
+    <p style="color:#555;margin:0.5rem 0">{{product.description}}</p>
+
+    <div class="price">${{product.price}}</div>
+
+    <div class="meta">
+        {{#if (stockAvailable product.stock)}}
+            <span style="color:#28a745">✓ En stock ({{product.stock}} disponibles)</span>
+        {{else}}
+            <span class="stock-unavailable">✗ Sin stock</span>
+        {{/if}}
+        <span style="color:#888">Código: {{product.code}}</span>
+    </div>
+
+    {{#if (stockAvailable product.stock)}}
+    <div class="add-cart-form">
+        <button class="btn btn-primary" onclick="addToCart('{{product._id}}')">
+            🛒 Agregar al carrito
+        </button>
+        <a id="cart-link" href="#" style="display:none;margin-left:1rem;color:#e94560;font-size:0.9rem">
+            Ver carrito →
+        </a>
+    </div>
+    <p id="cart-msg" style="margin-top:0.5rem;font-size:0.85rem"></p>
+    {{/if}}
+</div>
+
+<script>
+async function addToCart(pid) {
+    const msg = document.getElementById("cart-msg");
+    const cartLink = document.getElementById("cart-link");
+
+    try {
+        // Reusar carrito existente o crear uno nuevo
+        let cid = localStorage.getItem("cartId");
+
+        if (!cid) {
+            const cartRes = await fetch("/api/carts", { method: "POST" });
+            const cartData = await cartRes.json();
+            if (cartData.status !== "success") throw new Error("No se pudo crear el carrito");
+            cid = cartData.payload._id;
+            localStorage.setItem("cartId", cid);
+        }
+
+        // Agregar producto al carrito
+        const res = await fetch(`/api/carts/${cid}/products/${pid}`, { method: "POST" });
+        const data = await res.json();
+
+        if (data.status === "success") {
+            msg.textContent = "✓ Producto agregado al carrito";
+            msg.style.color = "#28a745";
+            cartLink.href = `/carts/${cid}`;
+            cartLink.style.display = "inline";
+        } else {
+            throw new Error(data.error || "Error al agregar");
+        }
+    } catch (err) {
+        msg.textContent = "✗ " + err.message;
+        msg.style.color = "#dc3545";
+    }
+}
+</script>

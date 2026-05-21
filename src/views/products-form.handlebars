@@ -1,0 +1,57 @@
+<h1>Agregar Producto <span id="realtime-status" style="font-size:0.8rem;color:#28a745">● En vivo</span></h1>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;margin-top:1.5rem">
+
+    {{!-- Formulario --}}
+    <div style="background:white;border-radius:12px;padding:1.5rem;box-shadow:0 2px 10px rgba(0,0,0,0.08)">
+        <h2 style="margin-bottom:1rem">Nuevo producto</h2>
+        <div id="product-form" style="display:flex;flex-direction:column;gap:0.75rem">
+            <input type="text" id="f-title" placeholder="Título *" style="padding:0.5rem;border:1px solid #ddd;border-radius:6px">
+            <input type="text" id="f-description" placeholder="Descripción *" style="padding:0.5rem;border:1px solid #ddd;border-radius:6px">
+            <input type="number" id="f-price" placeholder="Precio *" style="padding:0.5rem;border:1px solid #ddd;border-radius:6px">
+            <input type="number" id="f-stock" placeholder="Stock *" style="padding:0.5rem;border:1px solid #ddd;border-radius:6px">
+            <input type="text" id="f-category" placeholder="Categoría *" style="padding:0.5rem;border:1px solid #ddd;border-radius:6px">
+            <input type="text" id="f-code" placeholder="Código único *" style="padding:0.5rem;border:1px solid #ddd;border-radius:6px">
+            <button class="btn btn-primary" onclick="submitProduct()">Agregar producto</button>
+            <p id="form-msg" style="font-size:0.85rem"></p>
+        </div>
+    </div>
+
+    {{!-- Lista en tiempo real --}}
+    <div>
+        <h2 style="margin-bottom:1rem">Productos (tiempo real)</h2>
+        <div id="products-grid" class="products-grid" style="grid-template-columns:1fr">
+            <p style="color:#888">Cargando...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+async function submitProduct() {
+    const body = {
+        title: document.getElementById("f-title").value,
+        description: document.getElementById("f-description").value,
+        price: parseFloat(document.getElementById("f-price").value),
+        stock: parseInt(document.getElementById("f-stock").value),
+        category: document.getElementById("f-category").value,
+        code: document.getElementById("f-code").value,
+        status: true
+    };
+    const msg = document.getElementById("form-msg");
+    const res = await fetch("/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (data.status === "success") {
+        msg.textContent = "✓ Producto creado";
+        msg.style.color = "#28a745";
+        ["f-title","f-description","f-price","f-stock","f-category","f-code"].forEach(id => document.getElementById(id).value = "");
+    } else {
+        msg.textContent = "✗ " + (data.error || "Error al crear");
+        msg.style.color = "#dc3545";
+    }
+}
+</script>
+<script src="/js/products.js"></script>
